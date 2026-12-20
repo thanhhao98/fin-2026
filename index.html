@@ -882,11 +882,11 @@ function initDashboard(bundle) {
     const settled = DATA.months.filter(m => !m.actualPaidPending);
     const avgPaid = settled.reduce((a, b) => a + b.actualPaid, 0) / settled.length;
 
-    const W = 1260, H = 310, padL = 56, padR = 20, padT = 30, padB = 48;
+    const W = 1340, H = 310, padL = 56, padR = 104, padT = 30, padB = 48;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const step = plotW / series.length;
-    const gap = 4;
-    const singleW = Math.min(32, (step * 0.76 - gap) / 2);
+    const gap = 6;
+    const singleW = Math.min(32, (step * 0.78 - gap) / 2);
     const c1 = legends[momMode][0].c, c2 = legends[momMode][1].c;
     const cPaid = "#10b981";
 
@@ -898,8 +898,10 @@ function initDashboard(bundle) {
       gridSvg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" fill="var(--text-muted)" font-size="11">' + Math.round(val / 1e6) + 'M</text>';
     }
     const avgY = padT + plotH - (avgPaid / maxVal) * plotH;
-    gridSvg += '<line x1="' + padL + '" y1="' + avgY + '" x2="' + (W - padR) + '" y2="' + avgY + '" stroke="#059669" stroke-width="1.2" stroke-dasharray="5,4" />';
-    gridSvg += '<text x="' + (W - padR) + '" y="' + (avgY - 5) + '" text-anchor="end" fill="#059669" font-size="11" font-weight="600">11-Mo Avg Paid: ' + fmtM(avgPaid) + ' ₫</text>';
+    gridSvg += '<line x1="' + padL + '" y1="' + avgY + '" x2="' + (W - padR + 6) + '" y2="' + avgY + '" stroke="#059669" stroke-opacity="0.7" stroke-width="1.3" stroke-dasharray="5,4" />';
+    gridSvg += '<rect x="' + (W - padR + 8) + '" y="' + (avgY - 16) + '" width="88" height="30" rx="6" fill="var(--positive-soft)" stroke="#10b981" stroke-opacity="0.4" />';
+    gridSvg += '<text x="' + (W - padR + 52) + '" y="' + (avgY - 3) + '" text-anchor="middle" fill="var(--positive)" font-size="9.5" font-weight="600">11-Mo Avg Paid</text>';
+    gridSvg += '<text x="' + (W - padR + 52) + '" y="' + (avgY + 9) + '" text-anchor="middle" fill="var(--positive)" font-size="10.5" font-weight="700">' + fmtM(avgPaid) + ' ₫</text>';
 
     let barsSvg = "";
     series.forEach((s, idx) => {
@@ -1045,7 +1047,7 @@ function initDashboard(bundle) {
       });
     });
 
-    const W = 1120, H = 245, padL = 56, padR = 20, padT = 28, padB = 36;
+    const W = 1180, H = 245, padL = 56, padR = 98, padT = 28, padB = 36;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const step = plotW / LAST6_YMS.length, barW = Math.min(70, step * 0.56);
     const rangeLabel = SHORT_M[LAST6_YMS[0]] + " – " + SHORT_M[LAST6_YMS[5]] + " 2026";
@@ -1116,8 +1118,10 @@ function initDashboard(bundle) {
         gridSvg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" fill="var(--text-muted)" font-size="11">' + (val >= 1e6 ? (val / 1e6).toFixed(1) + 'M' : Math.round(val / 1e3) + 'k') + '</text>';
       }
       const avg6 = tot6 / 6, avgY = padT + plotH - (avg6 / maxVal) * plotH;
-      gridSvg += '<line x1="' + padL + '" y1="' + avgY + '" x2="' + (W - padR) + '" y2="' + avgY + '" stroke="' + meta.color + '" stroke-opacity="0.55" stroke-dasharray="5,4" />';
-      gridSvg += '<text x="' + (W - padR) + '" y="' + (avgY - 5) + '" text-anchor="end" fill="' + meta.color + '" font-size="11" font-weight="600">6-Mo Avg: ' + fmtM(avg6) + ' ₫/mo</text>';
+      gridSvg += '<line x1="' + padL + '" y1="' + avgY + '" x2="' + (W - padR + 6) + '" y2="' + avgY + '" stroke="' + meta.color + '" stroke-opacity="0.6" stroke-dasharray="5,4" />';
+      gridSvg += '<rect x="' + (W - padR + 8) + '" y="' + (avgY - 15) + '" width="82" height="28" rx="6" fill="var(--surface)" stroke="' + meta.color + '" stroke-opacity="0.5" />';
+      gridSvg += '<text x="' + (W - padR + 49) + '" y="' + (avgY - 3) + '" text-anchor="middle" fill="' + meta.color + '" font-size="9.5" font-weight="600">6-Mo Avg</text>';
+      gridSvg += '<text x="' + (W - padR + 49) + '" y="' + (avgY + 9) + '" text-anchor="middle" fill="' + meta.color + '" font-size="10.5" font-weight="700">' + fmtM(avg6) + '/mo</text>';
 
       let barsSvg = "", polyPts = [];
       LAST6_YMS.forEach((ym, idx) => {
