@@ -503,7 +503,21 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    min-width: 760px;
+    min-width: 910px;
+  }
+  .cat-grid-cols {
+    display: grid;
+    grid-template-columns: minmax(210px, 1fr) repeat(6, 64px) 92px 126px;
+    gap: 8px;
+    align-items: center;
+  }
+  .cat-header-6m {
+    padding: 0 14px 4px;
+    border-left: 1px solid transparent;
+    border-right: 1px solid transparent;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
   }
   .cat-item {
     border: 1px solid var(--border);
@@ -514,10 +528,6 @@
   .cat-row-6m {
     padding: 11px 14px;
     cursor: pointer;
-    display: grid;
-    grid-template-columns: minmax(210px, 1.8fr) repeat(6, minmax(56px, 0.55fr)) minmax(90px, 0.75fr) minmax(106px, 0.9fr);
-    gap: 8px;
-    align-items: center;
   }
   .cat-row-single {
     padding: 11px 14px;
@@ -576,16 +586,12 @@
     display: none;
     background: var(--surface-subtle);
     border-top: 1px solid var(--border);
-    padding: 10px 16px 12px 34px;
+    padding: 8px 14px 12px 14px;
     font-size: 12.5px;
   }
   .cat-item.open .cat-merchants { display: block; }
   .merch-row {
-    display: grid;
-    grid-template-columns: minmax(175px, 1.6fr) repeat(6, minmax(56px, 0.55fr)) minmax(106px, 0.9fr);
-    gap: 8px;
-    align-items: center;
-    padding: 5px 0;
+    padding: 6px 0;
     border-bottom: 1px dashed var(--border);
   }
   .merch-row-single {
@@ -1246,10 +1252,10 @@ function initDashboard(bundle) {
     if (isMulti) {
       const colLabel = catPeriod === "last6" ? "6-Mo Total" : (catPeriod === "last3" ? "3-Mo Total" : "12-Mo Total");
       const headerHtml =
-        '<div style="display:grid; grid-template-columns: minmax(210px, 1.8fr) repeat(6, minmax(56px, 0.55fr)) minmax(90px, 0.75fr) minmax(106px, 0.9fr); gap:8px; padding:0 14px 4px; font-size:11.5px; font-weight:600; color:var(--text-muted);">' +
+        '<div class="cat-grid-cols cat-header-6m">' +
         '<div>Category (Tap to inspect merchants)</div>' +
         LAST6_YMS.map(ym => '<div class="num">' + SHORT_M[ym] + '</div>').join("") +
-        '<div class="num">Oct–Dec vs Jul–Sep</div><div class="num">' + colLabel + '</div></div>';
+        '<div class="num" title="3-month change: Oct–Dec vs Jul–Sep">Oct–Dec Δ</div><div class="num">' + colLabel + '</div></div>';
 
       const cardsHtml = sorted.map(item => {
         const meta = CAT_META[item.cat], pct = grandTotal > 0 ? (item.total / grandTotal) * 100 : 0;
@@ -1264,12 +1270,18 @@ function initDashboard(bundle) {
           const dim = catPeriod === "last3" && !LAST3_YMS.includes(ym) ? "opacity:0.45;" : "";
           return '<div class="m-cell ' + (v > 0 && v === peakVal ? 'peak' : '') + '" style="' + dim + '">' + (v > 0 ? fmtM(v) : "—") + '</div>';
         }).join("");
-        const merchRows = Object.entries(item.merchants).sort((a, b) => b[1].amount - a[1].amount).map(([mName, mObj]) =>
-          '<div class="merch-row"><span>' + mName + ' <span class="muted">(' + mObj.count + 'x)</span></span>' +
-          LAST6_YMS.map(ym => '<span class="m-cell" style="font-size:11px;">' + (mObj.byMonth[ym] ? fmtM(mObj.byMonth[ym]) : '—') + '</span>').join("") +
-          '<strong class="num">' + fmtVND(mObj.amount) + '</strong></div>'
-        ).join("");
-        return '<div class="cat-item" data-cat="' + item.cat + '"><div class="cat-row-6m"><div style="min-width:0;"><div class="cat-name-wrap"><span class="cat-dot" style="background:' + meta.color + '"></span><div style="min-width:0; flex:1;"><div class="cat-title">' + meta.short + ' <span class="muted" style="font-weight:400; font-size:11.5px;">(' + item.count + 'x)</span></div><div class="cat-sub">' + meta.examples + '</div></div></div><div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:' + meta.color + '"></div></div></div>' + monthCells + '<div class="num">' + diffBadge + '</div><div class="num"><div style="font-weight:700; font-size:13px;">' + fmtVND(item.total) + '</div><div class="muted" style="font-size:11px;">' + pct.toFixed(1) + '% • avg ' + fmtM(item.total / targetYms.length) + '/m</div></div></div>' +
+        const merchRows = Object.entries(item.merchants).sort((a, b) => b[1].amount - a[1].amount).map(([mName, mObj]) => {
+          const mp3 = PREV3_YMS.reduce((s, y) => s + mObj.byMonth[y], 0);
+          const mc3 = LAST3_YMS.reduce((s, y) => s + mObj.byMonth[y], 0);
+          const mdPct = mp3 > 0 ? (((mc3 - mp3) / mp3) * 100) : null;
+          const mdCell = mdPct === null ? (mc3 > 0 ? '<span class="muted" style="font-size:11px;">New</span>' : '<span class="muted" style="font-size:11px;">—</span>')
+            : '<span style="font-size:11px; color:' + (mdPct > 10 ? 'var(--warning)' : mdPct < -10 ? 'var(--positive)' : 'var(--text-muted)') + ';">' + (mdPct >= 0 ? '+' : '') + mdPct.toFixed(0) + '%</span>';
+          return '<div class="merch-row cat-grid-cols"><span style="padding-left:20px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + mName + ' <span class="muted">(' + mObj.count + 'x)</span></span>' +
+            LAST6_YMS.map(ym => '<span class="m-cell" style="font-size:11.5px;">' + (mObj.byMonth[ym] ? fmtM(mObj.byMonth[ym]) : '—') + '</span>').join("") +
+            '<span class="num">' + mdCell + '</span>' +
+            '<strong class="num">' + fmtVND(mObj.amount) + '</strong></div>';
+        }).join("");
+        return '<div class="cat-item" data-cat="' + item.cat + '"><div class="cat-row-6m cat-grid-cols"><div style="min-width:0;"><div class="cat-name-wrap"><span class="cat-dot" style="background:' + meta.color + '"></span><div style="min-width:0; flex:1;"><div class="cat-title">' + meta.short + ' <span class="muted" style="font-weight:400; font-size:11.5px;">(' + item.count + 'x)</span></div><div class="cat-sub">' + meta.examples + '</div></div></div><div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:' + meta.color + '"></div></div></div>' + monthCells + '<div class="num">' + diffBadge + '</div><div class="num"><div style="font-weight:700; font-size:13px;">' + fmtVND(item.total) + '</div><div class="muted" style="font-size:11px;">' + pct.toFixed(1) + '% • avg ' + fmtM(item.total / targetYms.length) + '/m</div></div></div>' +
           '<div class="cat-merchants">' + merchRows + '<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="seg-btn active isolate-cat-btn" data-cat="' + item.cat + '" style="font-size:11.5px; border:1px solid var(--border);">Chart 6-Mo Trend ↑</button><button type="button" class="seg-btn active filter-cat-jump" data-cat="' + item.cat + '" style="font-size:11.5px; border:1px solid var(--border);">Show ' + item.count + ' transactions ↓</button></div></div></div>';
       }).join("");
       document.getElementById("catList").innerHTML = headerHtml + cardsHtml;
